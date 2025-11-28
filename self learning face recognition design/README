@@ -1,0 +1,51 @@
+# Self-Learning Face Recognition System
+
+A simple, human-friendly design for a face-recognition system that learns new faces over time from user feedback without retraining the entire model. Focuses on continual learning, privacy, and security.
+
+## Project Overview
+- Uses a pretrained face-embedding model (ArcFace-style) as a fixed feature extractor.
+- Maintains a lightweight identity store updated with new embeddings.
+- Learns from user feedback: "Is this you?" / "Who is this?"
+- Optionally uses federated learning for global improvements without sending raw images to servers.
+
+## System Architecture
+1. **Face Detection and Alignment**  
+   - Detect faces using MTCNN/RetinaFace.  
+   - Align faces (eyes horizontal) and resize to model input (112×112).  
+
+2. **Embedding Extractor**  
+   - Pretrained backbone (ArcFace-MobileFaceNet/ResNet variant).  
+   - Converts faces into fixed-length embeddings; backbone is frozen.  
+
+3. **Identity Store and Classifier**  
+   - Stores prototype embeddings + metadata (name, last update, confidence).  
+   - Uses cosine similarity to identify faces.  
+
+4. **Feedback and Update Module**  
+   - User confirms/corrects predictions.  
+   - Updates identity store; backbone fine-tuning optional and scheduled.
+
+## Model Choice
+- **Backbone:** ArcFace with ResNet or MobileFaceNet.  
+- **Identity Layer:** Prototype-based classifier (table + cosine similarity).  
+- **Reason:** Open-set recognition, avoids catastrophic forgetting, fast to update.
+
+## Preprocessing & Augmentation
+- Detect, align, resize, normalize faces.  
+- Augment with small rotations, flips, brightness/contrast adjustments.  
+- Light augmentation improves generalization without breaking identity.
+
+## Continual Learning
+- **Identity store:** update prototypes using exponential moving average; bounded buffer (20–50 embeddings).  
+- **Backbone (optional):** offline fine-tuning using rehearsal and regularization to prevent forgetting.
+
+## Privacy & Security
+- Local processing of embeddings; raw images stay on-device.  
+- Encrypt embeddings and metadata; use TLS/HTTPS.  
+- Federated learning possible; only encrypted model updates sent.  
+
+## Performance
+- **Strengths:** accurate for frontal faces, fast adaptation, resistant to identity-level forgetting.  
+- **Weaknesses:** struggles with extreme poses, occlusions, poor lighting, low-resolution images.  
+- Works well for selfies and indoor webcams; side profiles and dim/backlit scenes may need more data.
+
